@@ -15,7 +15,7 @@ const HospitalForgotPassword = () => {
     setError("");
 
     try {
-      const res = await axios.post("http://localhost:5000/api/auth/forgot-password", { email });
+      const res = await axios.post("https://hospital-mgt-backend-2-zn09.onrender.com/api/auth/forgot-password", { email });
       setMessage(res.data.message || "Password reset link sent! Check your email.");
     } catch (err) {
       setError(err.response?.data?.message || "Something went wrong. Try again.");

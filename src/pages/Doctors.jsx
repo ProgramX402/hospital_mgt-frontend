@@ -18,7 +18,7 @@ const Doctors = () => {
   });
 
   // 🌍 Your backend base URL
-  const API_BASE_URL = "http://localhost:5000/api/doctors";
+  const API_BASE_URL = "https://hospital-mgt-backend-2-zn09.onrender.com/api/doctors";
 
   // 📦 Fetch doctors from backend
   useEffect(() => {

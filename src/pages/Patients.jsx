@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import Sidebar from "../components/Sidebar";
 import axios from "axios";
 
-const API_URL = "http://localhost:5000/api/patients"; // your backend route
+const API_URL = "https://hospital-mgt-backend-2-zn09.onrender.com/api/patients"; // your backend route
 
 const Patients = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
