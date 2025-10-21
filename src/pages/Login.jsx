@@ -1,9 +1,23 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+// 🔑 Import the useAuth hook
+import { useAuth } from '../AuthContext'; 
+
+// Use custom modal functions instead of browser alerts
+const showMessage = (message, isError = false) => {
+    // ⚠️ Placeholder for a custom notification/modal function
+    console.log(`[${isError ? 'ERROR' : 'SUCCESS'}] ${message}`);
+    // In a full app, you'd show a slick modal/toast here
+    window.alert(message); // Fallback for immediate testing
+};
+
 
 const HospitalLogin = () => {
+  // 1. Get auth state and actions from Context
+  const { isAuthenticated, login } = useAuth();
+  
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -11,6 +25,15 @@ const HospitalLogin = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+
+  // 2. 🛡️ Guard: Redirect if already authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+        // Redirect to dashboard if we are already logged in
+        navigate('/dashboard', { replace: true });
+    }
+  }, [isAuthenticated, navigate]);
+
 
   // Handle input field changes
   const handleChange = (e) => {
@@ -21,6 +44,9 @@ const HospitalLogin = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // Prevent submission if already loading
+    if (loading) return; 
+
     try {
       setLoading(true);
       const res = await axios.post("https://hospital-mgt-backend-2-zn09.onrender.com/api/auth/login", {
@@ -28,17 +54,36 @@ const HospitalLogin = () => {
         password: formData.password,
       });
 
-      // Save JWT token to localStorage for authenticated routes
-      localStorage.setItem("token", res.data.token);
+      const token = res.data.token;
+      
+      if (token) {
+          // 3. ✅ Use the context's login function
+          // This stores the token in localStorage and updates the global state (isAuthenticated = true)
+          login(token); 
+          
+          showMessage("Login successful!");
+          
+          // 4. ✅ Navigate to the dashboard (The useEffect will trigger this if not already there)
+          // Since isAuthenticated is now true, the useEffect above will handle the redirect 
+          // to /dashboard on the next render cycle, preventing the flash of the login screen 
+          // after refresh/login. We can safely navigate to the dashboard here too.
+          navigate("/dashboard"); 
 
-      alert("Login successful!");
-      navigate("/dashboard"); // redirect to dashboard or home
+      } else {
+          showMessage("Login successful but no token received.", true);
+      }
+      
     } catch (err) {
-      alert(err.response?.data?.message || "Invalid email or password");
+      showMessage(err.response?.data?.message || "Invalid email or password", true);
     } finally {
       setLoading(false);
     }
   };
+
+  // If isAuthenticated is true, we render nothing while the redirect is pending
+  if (isAuthenticated) {
+    return null; 
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-900 via-blue-950 to-cyan-900 px-4">
